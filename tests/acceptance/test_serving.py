@@ -10,6 +10,9 @@ import unittest
 
 
 class StaticServingTest(unittest.TestCase):
+    def test_shipped_mockup_is_next_nap(self):
+        self.assertIn("Next nap", Path("site/index.html").read_text())
+
     def test_root_serves_html(self):
         dockerfile = Path("Dockerfile").read_text()
         command = json.loads(next(
