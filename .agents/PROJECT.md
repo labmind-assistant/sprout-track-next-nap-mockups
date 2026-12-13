@@ -17,4 +17,8 @@ Run `.agents/umb/scripts/gitleaks-staged.sh` before committing. The pre-commit h
 merge: judge
 human_test: site/index.html
 acceptance: tests/acceptance/*
-ci: none
+ci: github-actions
+
+## Deploy
+
+Fly.io standalone preview in the personal organization. App `sprout-track-next-nap-mockups`, region `iad`, health path `/`. Deploy with `fly` (Fly.io CLI, already signed in on this box).
