@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sprout Track · Next nap preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #101927;
+      --panel: #192537;
+      --line: #2b3c50;
+      --text: #f0f5fb;
+      --muted: #a9bacb;
+      --teal: #80e6d5;
+      font-family: system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0a111c; color: var(--text); }
+    .window { max-width: 430px; margin: auto; background: var(--navy); min-height: 100dvh; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #53d5c3;
+      color: #0b2f35;
+    }
+    h1 { margin: 0; font-size: 20px; letter-spacing: -.03em; }
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 9px 4px 4px;
+      background: #b0f2e7;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: #12645c;
+      color: white;
+    }
+    .home { padding: 0 16px 18px; }
+    .quick-log {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      margin: 0;
+      padding: 16px 0 14px;
+      border-bottom: 1px solid var(--line);
+      list-style: none;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .quick-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 6px;
+      border: 1px solid #39536b;
+      border-radius: 50%;
+      background: #22354c;
+      font-size: 18px;
+    }
+    .quick-log li:first-child .quick-icon { background: #39335a; border-color: #544774; }
+    .date {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 14px;
+    }
+    .date span {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      color: var(--muted);
+      font-size: 22px;
+    }
+    .sleep {
+      background: #142f35;
+      border: 1px solid #315c5c;
+      border-radius: 8px;
+    }
+    .sleep-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 9px;
+      min-height: 44px;
+      cursor: pointer;
+      list-style: none;
+      color: #dbf5f0;
+      font-size: 13px;
+    }
+    .sleep-row::-webkit-details-marker { display: none; }
+    .moon { color: var(--teal); font-size: 18px; line-height: 1; }
+    .target { color: #fff; font-weight: 750; }
+    .why { margin-left: auto; color: var(--teal); font-size: 12px; text-decoration: underline; }
+    .sleep-row:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 7px; }
+    #sleep-rationale {
+      margin: 0 10px 0 31px;
+      padding: 8px 0 10px;
+      border-top: 1px solid #315c5c;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #cae5e1;
+    }
+    h2 { margin: 17px 0 9px; font-size: 15px; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin: 0;
+    }
+    .metrics div {
+      padding: 9px 2px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      text-align: center;
+    }
+    .metrics dt { color: var(--muted); font-size: 11px; }
+    .metrics dd { margin: 3px 0 0; font-size: 13px; font-weight: 700; }
+    .timeline { margin: 0; padding: 0; list-style: none; }
+    .entry {
+      position: relative;
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 10px;
+      padding-bottom: 8px;
+    }
+    .entry:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      inset: 18px auto 0 14px;
+      width: 2px;
+      background: var(--line);
+    }
+    .entry-icon {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 30px;
+      margin-top: 8px;
+      border-radius: 50%;
+      background: #24465a;
+      font-size: 14px;
+    }
+    .entry-icon.sleep-icon { background: #39335a; color: #ded0ff; font-size: 19px; }
+    .entry-body {
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      font-size: 13px;
+    }
+    .entry-title { display: flex; justify-content: space-between; gap: 6px; }
+    .entry-title time { white-space: nowrap; }
+    .entry-body time, .entry-body p { color: var(--muted); font-size: 11px; }
+    .entry-body p { margin: 3px 0 0; }
+    @media (min-width: 540px) {
+      body { padding: 22px; }
+      .window { min-height: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    }
+  </style>
+</head>
+<body>
+  <main class="window">
+    <header class="header">
+      <h1>Sprout Track</h1>
+      <span class="profile"><span class="avatar" aria-hidden="true">Z</span>Zoe <span aria-hidden="true">⌄</span></span>
+    </header>
+
+    <div class="home">
+      <ul class="quick-log" aria-label="Quick log" role="list">
+        <li><span class="quick-icon" aria-hidden="true">☾</span><span>End Sleep</span></li>
+        <li><span class="quick-icon" aria-hidden="true">🍼</span><span>Feed</span></li>
+        <li><span class="quick-icon" aria-hidden="true">◈</span><span>Diaper</span></li>
+        <li><span class="quick-icon" aria-hidden="true">🛁</span><span>Bath</span></li>
+        <li><span class="quick-icon" aria-hidden="true">▤</span><span>Notes</span></li>
+      </ul>
+
+      <div class="date">
+        <span aria-hidden="true">‹</span>
+        <strong><time datetime="2026-12-13">Today, December 13</time></strong>
+        <span aria-hidden="true">›</span>
+      </div>
+
+      <details class="sleep">
+        <summary class="sleep-row">
+          <span class="moon" aria-hidden="true">☾</span>
+          <span>Next sleep · <strong class="target">asleep by 10:30 AM</strong></span>
+          <span class="why">Why?</span>
+        </summary>
+        <p id="sleep-rationale">The suggested time is based on Zoe’s 8:05 AM wake-up and her recent sleep patterns.</p>
+      </details>
+
+      <section aria-labelledby="daily-summary">
+        <h2 id="daily-summary">Daily Summary</h2>
+        <dl class="metrics">
+          <div><dt>Sleep</dt><dd>8h 05m</dd></div>
+          <div><dt>Awake</dt><dd>1h 55m</dd></div>
+          <div><dt>Feeds</dt><dd>2</dd></div>
+          <div><dt>Diapers</dt><dd>1</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="activity">
+        <h2 id="activity">Activity</h2>
+        <ol class="timeline" aria-label="Activity timeline" role="list">
+          <li class="entry">
+            <span class="entry-icon" aria-hidden="true">🍼</span>
+            <div class="entry-body">
+              <div class="entry-title"><strong>Bottle feed</strong><time datetime="09:35">9:35 AM</time></div>
+              <p>90 mL formula</p>
+            </div>
+          </li>
+          <li class="entry">
+            <span class="entry-icon" aria-hidden="true">◈</span>
+            <div class="entry-body">
+              <div class="entry-title"><strong>Diaper change</strong><time datetime="08:40">8:40 AM</time></div>
+              <p>Wet</p>
+            </div>
+          </li>
+          <li class="entry">
+            <span class="entry-icon" aria-hidden="true">🍼</span>
+            <div class="entry-body">
+              <div class="entry-title"><strong>Bottle feed</strong><time datetime="08:15">8:15 AM</time></div>
+              <p>120 mL formula</p>
+            </div>
+          </li>
+          <li class="entry">
+            <span class="entry-icon sleep-icon" aria-hidden="true">☾</span>
+            <div class="entry-body">
+              <div class="entry-title"><strong>Overnight sleep</strong><time datetime="08:05">8:05 AM</time></div>
+              <p>Woke up · 8h 05m since midnight</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
